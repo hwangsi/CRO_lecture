@@ -1,0 +1,6 @@
+# OMC operational state (ignored artifacts)
+.omc/
+
+# OS / editor
+.DS_Store
+Thumbs.db

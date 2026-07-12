@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대한민국 암등록통계 대시보드</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-titles">
+        <h1>대한민국 암등록통계 대시보드</h1>
+        <p class="subtitle">국가암등록사업 · 1999–2023</p>
+      </div>
+      <div class="year-badge">2023 기준</div>
+    </div>
+  </header>
+  <div class="m-stripe" role="presentation"></div>
+
+  <main class="container">
+    <!-- 로딩 / 에러 상태 -->
+    <div id="status" class="status" role="status">데이터를 불러오는 중…</div>
+
+    <!-- 대시보드 본문 (데이터 로드 후 표시) -->
+    <div id="dashboard" hidden>
+      <!-- KPI 카드 -->
+      <section class="kpi-grid" aria-label="핵심 지표">
+        <div class="kpi-card">
+          <div class="kpi-label">2023년 전체 암 발생자수</div>
+          <div class="kpi-value" id="kpi-total">–</div>
+          <div class="kpi-sub">모든암 합계 (명)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">전년(2022) 대비 증감률</div>
+          <div class="kpi-value" id="kpi-yoy">–</div>
+          <div class="kpi-sub">전체 암 발생자수 기준</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">최근 20년 연평균 증가율</div>
+          <div class="kpi-value" id="kpi-cagr">–</div>
+          <div class="kpi-sub">2003 → 2023 CAGR</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">최다 발생 암종 (2023)</div>
+          <div class="kpi-value" id="kpi-top-name">–</div>
+          <div class="kpi-sub" id="kpi-top-value">모든암 제외 1위</div>
+        </div>
+      </section>
+
+      <!-- 순위 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>암종별 발생자수 Top 15</h2>
+            <p class="card-desc">2023년 · 모든암 제외</p>
+          </div>
+          <div class="card-actions">
+            <div class="toggle-group" id="sex-toggle" role="group" aria-label="성별 선택">
+              <button class="toggle-btn is-active" data-sex="total">계</button>
+              <button class="toggle-btn" data-sex="male">남자</button>
+              <button class="toggle-btn" data-sex="female">여자</button>
+            </div>
+            <button class="btn-export" data-export="rank">CSV 내보내기</button>
+          </div>
+        </div>
+        <div class="chart-box chart-box--tall">
+          <canvas id="chart-rank"></canvas>
+        </div>
+      </section>
+
+      <!-- 추이 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>연도별 발생자수 추이</h2>
+            <p class="card-desc">1999–2023 · 암종 선택 (다중 선택 시 최대 5개 겹쳐 표시)</p>
+          </div>
+          <div class="card-actions">
+            <select id="trend-select" multiple size="1" aria-label="암종 선택"></select>
+            <button class="btn-export" data-export="trend">CSV 내보내기</button>
+          </div>
+        </div>
+        <p class="annotation" id="trend-annotation"></p>
+        <div class="chart-box">
+          <canvas id="chart-trend"></canvas>
+        </div>
+      </section>
+
+      <!-- 성별 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>성별 발생자수 비교</h2>
+            <p class="card-desc">2023년 발생자수 상위 10개 암종 · 남/여 그룹 막대</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn-export" data-export="sex">CSV 내보내기</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-sex"></canvas>
+        </div>
+      </section>
+
+      <!-- 발생률 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>조발생률 vs 연령표준화발생률(ASR)</h2>
+            <p class="card-desc">2023년 발생자수 상위 12개 암종 · 명/10만명</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn-export" data-export="rate">CSV 내보내기</button>
+          </div>
+        </div>
+        <p class="annotation">연령표준화발생률(ASR)은 인구 고령화 효과를 보정한 값으로, 실제 위험도 추세 비교에 사용합니다.</p>
+        <div class="chart-box">
+          <canvas id="chart-rate"></canvas>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="m-stripe" role="presentation"></div>
+  <footer class="site-footer">
+    <p class="source">출처: 국가통계포털(KOSIS), 보건복지부 「암등록통계」 (DT_117N_A00025)</p>
+    <p class="source">
+      <a href="https://kosis.kr/statHtml/statHtml.do?orgId=117&tblId=DT_117N_A00025" target="_blank" rel="noopener">KOSIS 바로가기</a>
+    </p>
+    <p class="disclaimer">본 대시보드는 KOSIS 공개 통계 기반 데모입니다. 통계 해석은 참고용이며 공식 입장이 아닙니다.</p>
+  </footer>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
